@@ -31,17 +31,19 @@ export default function LaporanCard({
             <div className="p-6 flex flex-col gap-5">
 
                 {/* Gambar */}
-                <div>
-                    <p className="text-sm font-semibold text-slate-700 mb-2">
-                        Bukti Gambar
-                    </p>
+                {gambar && (
+                    <div>
+                        <p className="text-sm font-semibold text-slate-700 mb-2">
+                            Bukti Gambar
+                        </p>
 
-                    <img
-                        src={gambar}
-                        alt="Bukti"
-                        className="w-full max-h-80 object-contain rounded-xl border"
-                    />
-                </div>
+                        <img
+                            src={gambar}
+                            alt="Bukti"
+                            className="w-full max-h-80 object-contain rounded-xl border"
+                        />
+                    </div>
+                )}
 
                 {/* Kode */}
                 <div>

@@ -83,6 +83,14 @@ export default function Navbar() {
           >
             Cari Pengaduan
           </Link>
+          {profile?.role === "student" && (
+            <Link
+              href="/riwayat"
+              className={`px-4 py-2 rounded-lg transition ${pathname === "/riwayat" ? "bg-white/15 text-white" : "text-slate-200 hover:text-white hover:bg-white/5"}`}
+            >
+              Riwayat Saya
+            </Link>
+          )}
           {profile?.role === "admin" && (
             <Link
               href="/admin"

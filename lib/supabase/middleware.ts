@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Role-protected route prefixes. Add to this as new protected
 // sections are built (e.g. "/admin" once the dashboard exists).
-const STUDENT_OR_ADMIN_ROUTES = ["/lapor"]; // any authenticated user
+const STUDENT_OR_ADMIN_ROUTES = ["/lapor", "/riwayat"]; // any authenticated user
 const ADMIN_ONLY_ROUTES = ["/admin"];
 
 export async function updateSession(request: NextRequest) {

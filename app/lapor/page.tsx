@@ -1,51 +1,112 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import Navbar from "../components/navbar";
 import LaporanCard from "../components/LaporanCard";
 
-export default function LaporPage() {
-  const router = useRouter();
+interface CategoryOption {
+  id: string;
+  category_name: string;
+}
 
-  // konten laporan
-  const [lokasi, setLokasi] = useState("");
+interface LocationOption {
+  id: string;
+  location_name: string;
+  buildings: { building_name: string } | null;
+}
+
+export default function LaporPage() {
+  const [lokasiId, setLokasiId] = useState("");
+  const [categoryId, setCategoryId] = useState("");
   const [judul, setJudul] = useState("");
   const [deskripsi, setDeskripsi] = useState("");
   const [gambar, setGambar] = useState<File | null>(null);
-  const [laporan, setLaporan] = useState<any>(null);
 
-  // FUNGSI KIRIM KE DATABASE
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [locations, setLocations] = useState<LocationOption[]>([]);
+
+  const [result, setResult] = useState<{
+    kode: string;
+    nama: string;
+    judul: string;
+    lokasi: string;
+    deskripsi: string;
+    gambar: string;
+  } | null>(null);
+
+  const [errorMsg, setErrorMsg] = useState("");
+  const [warningMsg, setWarningMsg] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then((res) => res.json())
+      .then((data) => setCategories(data.categories ?? []))
+      .catch(() => setCategories([]));
+
+    fetch("/api/locations")
+      .then((res) => res.json())
+      .then((data) => setLocations(data.locations ?? []))
+      .catch(() => setLocations([]));
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg("");
+    setWarningMsg("");
+    setResult(null);
+
+    if (!categoryId || !lokasiId) {
+      setErrorMsg("Kategori dan lokasi wajib dipilih.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const formData = new FormData();
-
-      formData.append("lokasi", lokasi);
       formData.append("judul", judul);
       formData.append("deskripsi", deskripsi);
+      formData.append("category_id", categoryId);
+      formData.append("location_id", lokasiId);
+      if (gambar) formData.append("gambar", gambar);
 
-      if (gambar) {
-        formData.append("gambar", gambar);
+      const res = await fetch("/api/reports", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErrorMsg(data.error ?? "Gagal mengirim laporan.");
+        setLoading(false);
+        return;
       }
 
-      // Simulasi data dari backend
-      const dataLaporan = {
-        kode: "LPR-00001",
-        nama: "Nama Mahasiswa",
-        lokasi,
+      if (data.warning) setWarningMsg(data.warning);
+
+      const locationLabel =
+        locations.find((l) => l.id === lokasiId)?.location_name ?? lokasiId;
+
+      setResult({
+        kode: data.report_code,
+        nama: "Anda",
         judul,
+        lokasi: locationLabel,
         deskripsi,
-        gambar: gambar ? URL.createObjectURL(gambar) : null,
-      };
+        gambar: data.image_url || (gambar ? URL.createObjectURL(gambar as File) : ""),
+      });
 
-      setLaporan(dataLaporan);
-
-      console.log(dataLaporan);
-
-    } catch (error) {
-      console.error("Gagal mengirim laporan:", error);
+      setJudul("");
+      setDeskripsi("");
+      setGambar(null);
+      setCategoryId("");
+      setLokasiId("");
+    } catch {
+      setErrorMsg("Terjadi kesalahan jaringan. Coba lagi.");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -64,30 +125,53 @@ export default function LaporPage() {
 
           <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-5">
 
-            {/* DETAIL LAPORAN */}
             <div className="flex flex-col gap-4">
 
               <h3 className="text-sm font-bold text-[#1a4175] border-b border-slate-200 pb-2">
                 Detail Laporan
               </h3>
 
-              {/* Lokasi */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-semibold text-slate-700">
                   Lokasi
                 </label>
 
-                <input
-                  type="text"
-                  value={lokasi}
-                  onChange={(e) => setLokasi(e.target.value)}
-                  placeholder="Contoh: Kampus E Ruang E523"
+                <select
+                  value={lokasiId}
+                  onChange={(e) => setLokasiId(e.target.value)}
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#1a4175]"
                   required
-                />
+                >
+                  <option value="">Pilih lokasi</option>
+                  {locations.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.location_name}
+                      {l.buildings?.building_name ? ` — ${l.buildings.building_name}` : ""}
+                    </option>
+                  ))}
+                </select>
               </div>
 
-              {/* Judul */}
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-semibold text-slate-700">
+                  Kategori Kerusakan
+                </label>
+
+                <select
+                  value={categoryId}
+                  onChange={(e) => setCategoryId(e.target.value)}
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#1a4175]"
+                  required
+                >
+                  <option value="">Pilih kategori</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.category_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-semibold text-slate-700">
                   Judul Laporan
@@ -100,10 +184,10 @@ export default function LaporPage() {
                   placeholder="Contoh: LCD Ruang E523 Mati"
                   className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#1a4175]"
                   required
+                  minLength={5}
                 />
               </div>
 
-              {/* Deskripsi */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-sm font-semibold text-slate-700">
                   Deskripsi Kerusakan
@@ -119,7 +203,6 @@ export default function LaporPage() {
                 />
               </div>
 
-              {/* Upload Gambar */}
               <div className="flex flex-col gap-2">
 
                 <label className="text-sm font-semibold text-slate-700">
@@ -135,14 +218,14 @@ export default function LaporPage() {
                     </p>
 
                     <p className="text-xs text-slate-400">
-                      PNG, JPG, JPEG
+                      PNG, JPG, JPEG (maks 5MB)
                     </p>
 
                   </div>
 
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp"
                     className="hidden"
                     onChange={(e) => {
                       if (e.target.files) {
@@ -155,23 +238,36 @@ export default function LaporPage() {
 
               </div>
 
+              {errorMsg && (
+                <p className="text-red-500 text-xs font-bold bg-red-50 p-2.5 rounded-xl border border-red-200">
+                  ⚠️ {errorMsg}
+                </p>
+              )}
+
+              {warningMsg && (
+                <p className="text-amber-600 text-xs font-bold bg-amber-50 p-2.5 rounded-xl border border-amber-200">
+                  ⚠️ {warningMsg}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="w-full bg-[#e88a24] hover:bg-[#d0761c] text-white font-bold py-3 rounded-xl transition mt-3"
+                disabled={loading}
+                className="w-full bg-[#e88a24] hover:bg-[#d0761c] text-white font-bold py-3 rounded-xl transition mt-3 disabled:opacity-60"
               >
-                Kirim Laporan
+                {loading ? "Mengirim..." : "Kirim Laporan"}
               </button>
 
             </div>
-            {laporan && (
+            {result && (
               <div className="mt-6">
                 <LaporanCard
-                  kode={laporan.kode}
-                  nama={laporan.nama}
-                  judul={laporan.judul}
-                  lokasi={laporan.lokasi}
-                  deskripsi={laporan.deskripsi}
-                  gambar={laporan.gambar}
+                  kode={result.kode}
+                  nama={result.nama}
+                  judul={result.judul}
+                  lokasi={result.lokasi}
+                  deskripsi={result.deskripsi}
+                  gambar={result.gambar}
                 />
               </div>
             )}
