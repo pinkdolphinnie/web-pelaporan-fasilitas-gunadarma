@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     }
   }
 
-  const reportCode = generateCode("GD");
+  const reportCode = generateCode("REP");
 
   const { data: report, error: reportError } = await supabase
     .from("reports")

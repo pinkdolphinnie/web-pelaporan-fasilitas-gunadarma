@@ -119,8 +119,8 @@ function LoginForm() {
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-slate-700">
                 {role === "mahasiswa"
-                  ? "Username / NPM"
-                  : "Username / ID Admin"}
+                  ? "Email Mahasiswa"
+                  : "Email Admin"}
               </label>
 
               <input
@@ -129,7 +129,7 @@ function LoginForm() {
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder={
                   role === "mahasiswa"
-                    ? "Masukkan NPM atau email"
+                    ? "Masukkan email mahasiswa"
                     : "Masukkan email admin"
                 }
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#1a4175] focus:bg-white transition text-sm"

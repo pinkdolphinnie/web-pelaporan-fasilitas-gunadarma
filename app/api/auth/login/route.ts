@@ -7,7 +7,7 @@ export async function POST(request: Request) {
 
   if (!identifier || !password) {
     return NextResponse.json(
-      { error: "Username/NPM dan password wajib diisi." },
+      { error: "Email dan password wajib diisi." },
       { status: 400 }
     );
   }
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
   if (signInError || !signInData.user) {
     return NextResponse.json(
-      { error: "Username/NPM atau password salah." },
+      { error: "Email atau password salah." },
       { status: 401 }
     );
   }

@@ -76,7 +76,7 @@ export default function CariPengaduanPage() {
                 type="text"
                 value={idPengaduan}
                 onChange={(e) => setIdPengaduan(e.target.value)}
-                placeholder="Masukkan nomor pengaduan Anda"
+                placeholder="Masukkan nomor pengaduan Anda (Contoh: REP-20260706-AB3XY)"
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#1a4175] focus:bg-white transition text-sm shadow-inner"
                 required
               />
@@ -92,7 +92,7 @@ export default function CariPengaduanPage() {
           </form>
 
           <p className="text-xs text-slate-400 mt-4 leading-relaxed">
-            * Gunakan ID Pengaduan (GD-XXXX) yang Anda dapatkan sesaat setelah membuat laporan keluhan untuk melacak status penanganan oleh admin. (Contoh: GD-20260706-AB3XY)
+            * Gunakan ID Pengaduan (REP-XXXX) yang Anda dapatkan sesaat setelah membuat laporan keluhan untuk melacak status penanganan oleh admin.
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export default function CariPengaduanPage() {
       </div>
 
       <footer className="bg-[#1a4175] py-4 text-center text-xs text-white/70 border-t border-white/10">
-        &copy; 2026 Badan Sarana dan Prasarana Universitas Gunadarma. All rights reserved.
+        &copy; 2026 Kelompok Laporan Fasilitas Rusak. All rights reserved.
       </footer>
     </div>
   );
