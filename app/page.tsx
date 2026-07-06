@@ -1,65 +1,110 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import Navbar from "./components/navbar";
 
 export default function Home() {
+  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Cek status login dari DB saat halaman dimuat
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const response = await fetch("/api/auth/session");
+        if (response.ok) {
+          setIsLoggedIn(true);
+        }
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    }
+    checkAuth();
+  }, []);
+
+  const handleCreateReport = () => {
+    if (loading) return;
+    
+    if (isLoggedIn) {
+      router.push("/lapor"); // Jika sudah login, ke form pengaduan
+    } else {
+      router.push("/login?callback=/lapor"); // Jika belum, ke login (bisa dipass callback)
+    }
+  };
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="min-h-screen bg-[#0b2f61] text-white flex flex-col justify-between font-sans">
+      
+      {/* Cukup panggil tag tunggal ini */}
+      <Navbar />
+
+      {/* HERO UTAMA */}
+      <main className="container mx-auto px-6 py-24 flex-grow flex flex-col items-center justify-center text-center max-w-3xl">
+        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight mb-6">
+          Laporan Fasilitas <br />
+          <span className="text-[#e88a24]">Universitas Gunadarma</span>
+        </h1>
+        
+        <p className="text-lg text-slate-300 mb-8">
+          Selamat datang di Portal Laporan Fasilitas Universitas Gunadarma, laporkan segala kerusakan fasilitas yang anda temukan.
+        </p>
+        
+        <div className="flex gap-4">
+          <Link 
+            href="/lapor" 
+            className="bg-[#e88a24] hover:bg-[#d0761c] text-white font-semibold px-6 py-3 rounded-xl transition shadow-lg shadow-[#e88a24]/10"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Buat Pengaduan Baru
+          </Link>
         </div>
       </main>
+
+      {/* SECTION AJAKAN KELUHAN */}
+      <section className="bg-[#1a4175] py-24 flex items-center justify-center text-center">
+        <div className="container mx-auto px-6 max-w-4xl">
+          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-relaxed">
+            Laporkan kerusakan fasilitas yang anda <br />
+            lihat melalui portal pelaporan ini<br />
+            dengan cepat dan mudah.
+          </h2>
+        </div>
+      </section>
+
+      {/* FOOTER INFORMASI 3 KOLOM */}
+      <section className="bg-[#0b2f61] text-white py-16 border-t border-white/10">
+        <div className="container mx-auto px-6 max-w-6xl grid grid-cols-1 md:grid-cols-3 gap-10 text-left">
+          <div className="flex flex-col gap-2">
+            <h3 className="font-bold text-lg tracking-wide">Laporan Fasilitas</h3>
+            <p className="text-xs text-blue-300 font-medium">Portal Laporan Fasilitas</p>
+            <p className="text-sm text-slate-200 leading-relaxed mt-3 max-w-xs">
+              Portal Laporan Fasilitas Universitas Gunadarma untuk -
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <h3 className="font-bold text-sm tracking-widest uppercase text-white">Kontak</h3>
+            <div className="flex flex-col gap-3 text-sm text-slate-200">
+              <div className="flex items-start gap-2.5"><span className="text-base text-[#e88a24]">📍</span>
+              <span>Jl. Margonda Raya No. 100, Depok, Jawa Barat</span>
+              </div>
+              <div className="flex items-center gap-2.5"><span className="text-base text-[#e88a24]">📞</span>
+              <span>(xxx) xxxx-xxxx</span>
+              </div>
+              <div className="flex items-center gap-2.5"><span className="text-base text-[#e88a24]">✉️</span>
+              <span>example@gmail.com</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer className="bg-[#113564] py-4 text-center text-xs text-slate-300 border-t border-white/5">
+        &copy; 2026 Kelompok Laporan Fasilitas Rusak. All rights reserved.
+      </footer>
+
     </div>
   );
 }
