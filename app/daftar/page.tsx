@@ -1,62 +1,98 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Navbar from "../components/navbar";
 
+interface ProgramOption {
+  id: string;
+  program_code: string;
+  program_name: string;
+  faculties: { faculty_name: string } | null;
+}
+
 export default function RegisterPage() {
   const router = useRouter();
 
-  // State input form
   const [nama, setNama] = useState("");
   const [npm, setNpm] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [programId, setProgramId] = useState("");
+  const [programs, setPrograms] = useState<ProgramOption[]>([]);
 
-  // Pesan error validasi
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // Handle submit
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    fetch("/api/programs")
+      .then((res) => res.json())
+      .then((data) => setPrograms(data.programs ?? []))
+      .catch(() => setPrograms([]));
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
     setErrorMsg("");
+    setSuccessMsg("");
 
-    // Validasi password
     if (password !== confirmPassword) {
       setErrorMsg("Konfirmasi kata sandi tidak cocok!");
       return;
     }
 
-    const dataPendaftar = {
-      nama,
-      npm,
-      email,
-      password,
-    };
+    if (!programId) {
+      setErrorMsg("Silakan pilih program studi.");
+      return;
+    }
 
-    console.log("Data Pendaftaran Frontend:", dataPendaftar);
+    setLoading(true);
 
-    // Nanti diganti oleh backend
-    alert("Pendaftaran berhasil!");
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nama,
+          npm,
+          email,
+          password,
+          program_id: programId,
+        }),
+      });
 
-    // Arahkan ke login
-    router.push("/login");
+      const data = await res.json();
+
+      if (!res.ok) {
+        setErrorMsg(data.error ?? "Gagal mendaftar. Coba lagi.");
+        setLoading(false);
+        return;
+      }
+
+      setSuccessMsg(
+        data.needsEmailConfirmation
+          ? "Pendaftaran berhasil! Cek email Anda untuk konfirmasi sebelum login."
+          : "Pendaftaran berhasil! Mengarahkan ke halaman login..."
+      );
+
+      setTimeout(() => router.push("/login"), 1200);
+    } catch {
+      setErrorMsg("Terjadi kesalahan jaringan. Coba lagi.");
+      setLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col justify-between font-sans text-slate-800">
 
-      {/* Navbar */}
       <Navbar />
 
-      {/* Form */}
       <div className="flex-grow flex items-center justify-center p-6 my-4">
         <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
 
-          {/* Header */}
           <div className="bg-[#1a4175] text-white p-6 flex flex-col items-center text-center">
             <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center shadow-lg mb-3 p-2.5">
               <img
@@ -75,10 +111,8 @@ export default function RegisterPage() {
             </p>
           </div>
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
 
-            {/* Nama */}
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-slate-700">
                 Nama Lengkap
@@ -94,7 +128,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* NPM */}
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-slate-700">
                 NPM
@@ -110,7 +143,27 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Email */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-sm font-semibold text-slate-700">
+                Program Studi
+              </label>
+
+              <select
+                value={programId}
+                onChange={(e) => setProgramId(e.target.value)}
+                className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1a4175] focus:bg-white transition text-sm"
+                required
+              >
+                <option value="">Pilih program studi</option>
+                {programs.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.program_name}
+                    {p.faculties?.faculty_name ? ` — ${p.faculties.faculty_name}` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-slate-700">
                 Email
@@ -126,7 +179,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Password */}
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-slate-700">
                 Password
@@ -142,7 +194,6 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Konfirmasi Password */}
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-semibold text-slate-700">
                 Konfirmasi Password
@@ -158,19 +209,24 @@ export default function RegisterPage() {
               />
             </div>
 
-            {/* Error */}
             {errorMsg && (
               <p className="text-red-500 text-xs font-bold bg-red-50 p-2.5 rounded-xl border border-red-200">
                 ⚠️ {errorMsg}
               </p>
             )}
 
-            {/* Tombol */}
+            {successMsg && (
+              <p className="text-green-600 text-xs font-bold bg-green-50 p-2.5 rounded-xl border border-green-200">
+                ✅ {successMsg}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="w-full bg-[#e88a24] hover:bg-[#d0761c] text-white font-bold py-3 rounded-xl transition mt-2 shadow-md shadow-[#e88a24]/20"
+              disabled={loading}
+              className="w-full bg-[#e88a24] hover:bg-[#d0761c] text-white font-bold py-3 rounded-xl transition mt-2 shadow-md shadow-[#e88a24]/20 disabled:opacity-60"
             >
-              Buat Akun
+              {loading ? "Memproses..." : "Buat Akun"}
             </button>
 
             <p className="text-center text-xs text-slate-500 mt-1">
@@ -187,7 +243,6 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* Footer */}
       <footer className="bg-[#1a4175] py-4 text-center text-xs text-white/70 border-t border-white/10">
         &copy; 2026 Kelompok Laporan Fasilitas Rusak. All rights reserved.
       </footer>

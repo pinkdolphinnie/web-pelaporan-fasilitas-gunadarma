@@ -2,35 +2,46 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image"; // Menggunakan Next.js Image
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 
-interface UserProfile {
-  fullName: string;
-  userRole: string;
+interface Profile {
+  full_name: string;
+  role: "student" | "admin";
 }
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [user, setUser] = useState<UserProfile | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loginUser = localStorage.getItem("loginUser");
+    let cancelled = false;
 
-    if (loginUser) {
-      setUser(JSON.parse(loginUser));
+    async function loadSession() {
+      try {
+        const res = await fetch("/api/auth/session");
+        if (res.ok) {
+          const data = await res.json();
+          if (!cancelled) setProfile(data.profile);
+        } else if (!cancelled) {
+          setProfile(null);
+        }
+      } catch {
+        if (!cancelled) setProfile(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
 
-    setLoading(false);
-  }, []);
+    loadSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [pathname]);
 
-  // Fungsi untuk Logout
-  const handleLogout = () => {
-    localStorage.removeItem("loginUser");
-
-    setUser(null);
-
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
     window.location.href = "/";
   };
 
@@ -72,13 +83,21 @@ export default function Navbar() {
           >
             Cari Pengaduan
           </Link>
+          {profile?.role === "admin" && (
+            <Link
+              href="/admin"
+              className={`px-4 py-2 rounded-lg transition ${pathname?.startsWith("/admin") ? "bg-white/15 text-white" : "text-slate-200 hover:text-white hover:bg-white/5"}`}
+            >
+              Dashboard Admin
+            </Link>
+          )}
         </nav>
 
         {/* KONDISI KANAN */}
         <div className="flex items-center">
           {loading ? (
             <div className="w-5 h-5 border-2 border-t-transparent border-white rounded-full animate-spin"></div>
-          ) : !user ? (
+          ) : !profile ? (
             <div className="flex items-center gap-3">
               <Link href="/login">
                 <button className="bg-white/10 text-white font-semibold px-4 py-2 text-sm rounded-lg border border-white/20 transition hover:bg-white/20">
@@ -96,21 +115,21 @@ export default function Navbar() {
               {/* Profil Box */}
               <div className="hidden md:flex items-center gap-3 bg-white/5 border border-white/10 pl-3 pr-4 py-1.5 rounded-full shadow-inner">
                 <div className="w-8 h-8 rounded-full bg-[#e88a24] text-white flex items-center justify-center font-bold text-xs shadow-md border border-white/20 select-none">
-                  {getInitials(user.fullName)}
+                  {getInitials(profile.full_name)}
                 </div>
                 <div className="flex flex-col text-left">
                   <span className="text-xs font-bold tracking-wide text-white leading-tight max-w-[100px] truncate">
-                    {user.fullName}
+                    {profile.full_name}
                   </span>
                   <span className="text-[9px] text-slate-300 capitalize leading-none mt-0.5">
-                    {user.userRole}
+                    {profile.role === "admin" ? "Admin" : "Mahasiswa"}
                   </span>
                 </div>
               </div>
 
               {/* Avatar */}
               <div className="w-8 h-8 rounded-full bg-[#e88a24] text-white flex md:hidden items-center justify-center font-bold text-xs shadow-md border border-white/20 select-none">
-                {getInitials(user.fullName)}
+                {getInitials(profile.full_name)}
               </div>
 
               {/* Tombol Logout */}
