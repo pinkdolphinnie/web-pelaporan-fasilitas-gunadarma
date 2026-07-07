@@ -76,7 +76,7 @@ export default function CariPengaduanPage() {
                 type="text"
                 value={idPengaduan}
                 onChange={(e) => setIdPengaduan(e.target.value)}
-                placeholder="Masukkan nomor pengaduan Anda (Contoh: REP-20260706-AB3XY)"
+                placeholder="Masukkan nomor pengaduan Anda"
                 className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#1a4175] focus:bg-white transition text-sm shadow-inner"
                 required
               />

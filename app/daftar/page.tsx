@@ -27,6 +27,7 @@ export default function RegisterPage() {
   const [successMsg, setSuccessMsg] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // API program
   useEffect(() => {
     fetch("/api/programs")
       .then((res) => res.json())
@@ -51,6 +52,7 @@ export default function RegisterPage() {
 
     setLoading(true);
 
+    // API Register
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",

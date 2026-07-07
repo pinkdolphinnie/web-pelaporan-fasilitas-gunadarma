@@ -278,7 +278,7 @@ export default function LaporPage() {
       </div>
 
       <footer className="bg-[#1a4175] py-4 text-center text-xs text-white/70 border-t border-white/10">
-        &copy; 2026 Kelompok Laporan Fasilitas Rusak. All rights reserved.
+        &copy; 2026 Badan Sarana dan Prasarana Universitas Gunadarma. All rights reserved.
       </footer>
     </div>
   );
